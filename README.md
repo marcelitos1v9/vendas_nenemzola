@@ -24,7 +24,8 @@ Sem as variáveis do Supabase, o site abre com **produtos de demonstração**,
 
 > Já existe o projeto **vendas-nenemzola** (São Paulo) com a migração aplicada e as
 > categorias de exemplo. Falta só os passos 3 a 6 abaixo.
-> URL: `https://lxwoqpuneklsctsuhtmf.supabase.co`
+> `NEXT_PUBLIC_SUPABASE_URL="https://lxwoqpuneklsctsuhtmf.supabase.co"`
+> `NEXT_PUBLIC_SUPABASE_ANON_KEY="sb_publishable_FV4zNgvOODOCDQebcwI7eQ_ONVhqykj"` (chave pública por design; a proteção vem do RLS)
 
 1. Crie um projeto em <https://supabase.com> (o plano gratuito serve).
 2. Em **SQL Editor**, rode `supabase/migrations/20261129000000_init.sql`
