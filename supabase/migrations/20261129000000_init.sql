@@ -118,6 +118,7 @@ create table public.orders (
 );
 create index orders_created_idx on public.orders (created_at desc);
 create index orders_status_idx on public.orders (status);
+create index orders_customer_idx on public.orders (customer_id);
 create trigger orders_updated_at before update on public.orders
   for each row execute function public.set_updated_at();
 
@@ -160,6 +161,7 @@ create table public.whatsapp_clicks (
   created_at timestamptz not null default now()
 );
 create index whatsapp_clicks_created_idx on public.whatsapp_clicks (created_at desc);
+create index whatsapp_clicks_product_idx on public.whatsapp_clicks (product_id);
 
 -- Registra um clique sem dar acesso de escrita direto à tabela
 create or replace function public.log_whatsapp_click(p_product_id uuid)
