@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
+/* Paleta do manual de marca Zola Beauty (v1, dez/2026) */
 :root {
-  --background: #fbf8f5;
+  --background: #fbf8f5; /* Areia: fundo principal */
   --surface: #ffffff;
-  --muted: #f3ede7;
-  --foreground: #1f1a17;
-  --soft: #6f6560;
+  --muted: #f3ede7; /* Linho: superfícies e cards */
+  --foreground: #1f1a17; /* Cacau: texto principal, nunca preto puro */
+  --soft: #6f6560; /* Argila: texto secundário */
   --line: #e9e1da;
-  --accent: #8a3b4f;
-  --accent-soft: #f6e8ea;
-  --whatsapp: #1f9d55;
+  --accent: #8a3b4f; /* Vinho Zola: logo, botões, destaques */
+  --accent-strong: #74303f;
+  --accent-soft: #f6e8ea; /* Rosé Pétala: fundos suaves e selos */
+  --rose: #c99aa5; /* Rosa Seco: detalhes, nunca em texto pequeno */
+  --whatsapp: #1f9d55; /* só funcional, no botão do WhatsApp */
+  --whatsapp-strong: #188246;
 }
 
 @theme inline {
@@ -20,10 +24,17 @@
   --color-soft: var(--soft);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
+  --color-rose: var(--rose);
   --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-strong: var(--whatsapp-strong);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -31,7 +42,58 @@ body {
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fraunces na versão suave, como no logo */
+.font-display {
+  font-variation-settings: "SOFT" 100;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* Foco visível só para teclado, na cor da marca */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--accent-soft) 50%, var(--muted) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: rise 0.25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Na página do produto a barra de compra substitui o botão flutuante */
+body:has([data-buy-bar]) [data-floating-wa] {
+  display: none;
+}
+@media (min-width: 768px) {
+  body:has([data-buy-bar]) [data-floating-wa] { display: flex; }
+}

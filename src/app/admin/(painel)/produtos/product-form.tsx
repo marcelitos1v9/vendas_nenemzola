@@ -54,18 +54,21 @@ export function ProductForm({ product, categories }: { product?: Product; catego
       </div>
 
       <fieldset className="grid gap-3 text-sm">
-        <legend className="mb-2">Fotos (até 8, JPG/PNG/WEBP, 5 MB cada)</legend>
+        <legend className="mb-2">Fotos (até 8, JPG/PNG/WEBP, 5 MB cada). Desmarque “Manter” para tirar uma foto.</legend>
         {product?.images.length ? (
           <div className="flex flex-wrap gap-3">
             {product.images.map((src) => (
-              <label key={src} className="relative block h-24 w-20 overflow-hidden rounded-lg border border-line">
+              <label key={src} className="group relative block h-28 w-20 cursor-pointer overflow-hidden rounded-lg border border-line has-[:not(:checked)]:opacity-40">
                 <Image src={src} alt="" fill sizes="80px" className="object-cover" />
-                <input type="checkbox" name="keep_images" value={src} defaultChecked className="absolute right-1 top-1" aria-label="Manter foto" />
+                <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-background/90 px-1.5 py-1 text-[11px]">
+                  <input type="checkbox" name="keep_images" value={src} defaultChecked className="accent-[#8a3b4f]" />
+                  Manter
+                </span>
               </label>
             ))}
           </div>
         ) : null}
-        <input type="file" name="new_images" multiple accept="image/jpeg,image/png,image/webp" />
+        <input type="file" name="new_images" multiple accept="image/jpeg,image/png,image/webp" className="text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2 file:text-accent hover:file:bg-accent hover:file:text-white" />
       </fieldset>
 
       <div className="flex gap-6 text-sm">
@@ -74,7 +77,7 @@ export function ProductForm({ product, categories }: { product?: Product; catego
       </div>
 
       {state.error && <p role="alert" className="text-sm text-accent">{state.error}</p>}
-      <button disabled={pending} className="w-fit rounded-full bg-foreground px-8 py-3 text-sm font-medium text-background disabled:opacity-60">
+      <button disabled={pending} className="w-fit rounded-full bg-accent px-8 py-3 text-sm font-medium text-white transition hover:bg-accent-strong disabled:opacity-60">
         {pending ? "Salvando..." : "Salvar produto"}
       </button>
     </form>

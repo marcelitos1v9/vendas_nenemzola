@@ -16,7 +16,7 @@ export default async function OrdersAdmin() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-3xl">Vendas</h1>
-        <Link href="/admin/pedidos/novo" className="rounded-full bg-foreground px-5 py-2.5 text-sm text-background">Registrar venda</Link>
+        <Link href="/admin/pedidos/novo" className="rounded-full bg-accent px-5 py-2.5 text-sm text-white transition hover:bg-accent-strong">Registrar venda</Link>
       </div>
       <p className="text-sm text-soft">Fechou uma venda pelo WhatsApp? Registre aqui para ela entrar no relatório e baixar o estoque.</p>
       <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
@@ -35,15 +35,15 @@ export default async function OrdersAdmin() {
                 <td className="py-4">{formatPrice(o.total_cents)}</td>
                 <td className="py-3 pr-4">
                   <form action={updateOrderStatus.bind(null, o.id)} className="flex gap-1">
-                    <select name="status" defaultValue={o.status} className="rounded-lg border border-line bg-surface px-2 py-1">
+                    <select name="status" aria-label={`Status da venda ${o.number}`} defaultValue={o.status} className="rounded-lg border border-line bg-surface px-2 py-1">
                       {Object.entries(statusLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
-                    <button className="rounded-lg border border-line px-2 text-xs">ok</button>
+                    <button className="rounded-lg border border-line px-2.5 text-xs transition hover:border-accent hover:text-accent">Salvar</button>
                   </form>
                 </td>
               </tr>
             ))}
-            {!orders?.length && <tr><td colSpan={7} className="p-8 text-center text-soft">Nenhuma venda registrada.</td></tr>}
+            {!orders?.length && <tr><td colSpan={7} className="p-8 text-center text-soft">Nenhuma venda registrada ainda. Fechou uma no WhatsApp? Toque em Registrar venda.</td></tr>}
           </tbody>
         </table>
       </div>

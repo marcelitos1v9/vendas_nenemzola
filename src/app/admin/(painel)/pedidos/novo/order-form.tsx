@@ -22,8 +22,8 @@ export function OrderForm({ products }: { products: P[] }) {
               <option value="">Escolha o produto</option>
               {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({formatPrice(p.price_cents)}, estoque {p.stock})</option>)}
             </select>
-            <input name="quantity" type="number" min={1} max={999} value={r.qty} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, qty: Math.max(1, Number(e.target.value) || 1) } : x)))} className={`${inputClass} w-24`} />
-            {rows.length > 1 && <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="px-2 text-soft" aria-label="Remover">✕</button>}
+            <input name="quantity" type="number" min={1} max={999} value={r.qty} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, qty: Math.min(999, Math.max(1, Number(e.target.value) || 1)) } : x)))} className={`${inputClass} w-24`} />
+            {rows.length > 1 && <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="rounded-lg px-2 text-soft transition hover:bg-muted hover:text-accent" aria-label={`Remover produto ${i + 1}`}>✕</button>}
           </div>
         ))}
         <button type="button" onClick={() => setRows([...rows, { key: Date.now(), id: "", qty: 1 }])} className="w-fit text-sm text-accent">+ adicionar produto</button>
@@ -46,6 +46,13 @@ export function OrderForm({ products }: { products: P[] }) {
             {Object.entries(statusLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
+        <label className="grid gap-1.5 text-sm">Pagamento
+          <select name="payment_method" defaultValue="pix" className={inputClass}>
+            <option value="pix">Pix</option>
+            <option value="cartao">Cartão</option>
+            <option value="dinheiro">Dinheiro</option>
+          </select>
+        </label>
         <label className="grid gap-1.5 text-sm">Desconto (R$)
           <input name="discount" inputMode="decimal" placeholder="0,00" className={inputClass} />
         </label>
@@ -59,7 +66,7 @@ export function OrderForm({ products }: { products: P[] }) {
 
       <p className="text-sm text-soft">Subtotal: <strong className="text-foreground">{formatPrice(subtotal)}</strong> (o valor final é calculado no servidor com os preços cadastrados)</p>
       {state.error && <p role="alert" className="text-sm text-accent">{state.error}</p>}
-      <button disabled={pending} className="w-fit rounded-full bg-foreground px-8 py-3 text-sm font-medium text-background disabled:opacity-60">
+      <button disabled={pending} className="w-fit rounded-full bg-accent px-8 py-3 text-sm font-medium text-white transition hover:bg-accent-strong disabled:opacity-60">
         {pending ? "Salvando..." : "Registrar venda"}
       </button>
     </form>

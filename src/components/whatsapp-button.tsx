@@ -6,24 +6,49 @@ export function WhatsappIcon({ className }: { className?: string }) {
   );
 }
 
-/** Passa pelo servidor (/api/whatsapp) para registrar o interesse no relatório. */
-export function WhatsappButton({ slug, disabled }: { slug: string; disabled?: boolean }) {
-  if (disabled) {
+const waHref = (slug?: string) =>
+  slug ? `/api/whatsapp?produto=${encodeURIComponent(slug)}` : "/api/whatsapp";
+
+/**
+ * Passa pelo servidor (/api/whatsapp) para registrar o interesse no relatório.
+ * Abre em nova aba para a cliente não perder o catálogo.
+ */
+export function WhatsappButton({
+  slug,
+  inStock = true,
+  compact,
+}: {
+  slug: string;
+  inStock?: boolean;
+  compact?: boolean;
+}) {
+  const size = compact ? "px-5 py-3 text-sm" : "px-6 py-4";
+  if (!inStock) {
     return (
-      <span className="flex w-full items-center justify-center gap-2 rounded-full bg-muted px-6 py-4 font-medium text-soft">
-        Produto esgotado
-      </span>
+      <a
+        href={waHref(slug)}
+        target="_blank"
+        rel="nofollow noopener noreferrer"
+        data-tour="whatsapp"
+        className={`flex w-full items-center justify-center gap-2 rounded-full border-2 border-whatsapp bg-surface font-medium text-whatsapp-strong transition hover:bg-whatsapp/5 active:scale-[0.98] ${size}`}
+      >
+        <WhatsappIcon className="h-5 w-5" />
+        Avise-me quando chegar
+        <span className="sr-only">(abre o WhatsApp em nova aba)</span>
+      </a>
     );
   }
   return (
     <a
-      href={`/api/whatsapp?produto=${encodeURIComponent(slug)}`}
+      href={waHref(slug)}
       target="_blank"
       rel="nofollow noopener noreferrer"
-      className="flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 font-medium text-white shadow-sm transition hover:brightness-110"
+      data-tour="whatsapp"
+      className={`flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp font-medium text-white shadow-sm shadow-whatsapp/30 transition hover:bg-whatsapp-strong hover:shadow-md active:scale-[0.98] ${size}`}
     >
       <WhatsappIcon className="h-5 w-5" />
       Comprar pelo WhatsApp
+      <span className="sr-only">(abre o WhatsApp em nova aba)</span>
     </a>
   );
 }
@@ -31,13 +56,16 @@ export function WhatsappButton({ slug, disabled }: { slug: string; disabled?: bo
 export function FloatingWhatsapp() {
   return (
     <a
-      href="/api/whatsapp"
+      href={waHref()}
       target="_blank"
       rel="nofollow noopener noreferrer"
-      aria-label="Falar no WhatsApp"
-      className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition hover:scale-105"
+      data-floating-wa
+      className="group fixed right-4 z-40 flex h-14 items-center gap-2 rounded-full bg-whatsapp pl-4 pr-4 text-white shadow-lg shadow-foreground/15 transition hover:bg-whatsapp-strong active:scale-95 sm:right-6 sm:pr-5"
+      style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
     >
-      <WhatsappIcon className="h-7 w-7" />
+      <WhatsappIcon className="h-6 w-6" />
+      <span className="hidden text-sm font-medium sm:inline">Fale com a gente</span>
+      <span className="sr-only sm:hidden">Fale com a gente no WhatsApp</span>
     </a>
   );
 }

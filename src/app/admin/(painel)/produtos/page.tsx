@@ -14,7 +14,7 @@ export default async function ProductsAdmin() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-3xl">Produtos</h1>
-        <Link href="/admin/produtos/novo" className="rounded-full bg-foreground px-5 py-2.5 text-sm text-background">Novo produto</Link>
+        <Link href="/admin/produtos/novo" className="rounded-full bg-accent px-5 py-2.5 text-sm text-white transition hover:bg-accent-strong">Novo produto</Link>
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
