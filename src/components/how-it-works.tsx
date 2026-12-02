@@ -6,8 +6,8 @@ const steps = [
     text: "Navegue pelas categorias ou busque pelo nome. Toque no produto para ver fotos, preço e detalhes.",
   },
   {
-    title: "Toque em Comprar pelo WhatsApp",
-    text: "A conversa abre com o produto já escrito. É só enviar, sem cadastro e sem pagar nada no site.",
+    title: "Monte sua sacola e envie",
+    text: "Adicione os produtos à sacola e toque em Enviar pedido pelo WhatsApp. A mensagem vai pronta, sem cadastro e sem pagar nada no site.",
   },
   {
     title: "Combine com a gente",

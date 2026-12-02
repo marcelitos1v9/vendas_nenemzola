@@ -29,9 +29,14 @@ const STEPS: Step[] = [
     text: "Lá você vê as fotos, o preço e a descrição completa antes de decidir.",
   },
   {
+    target: '[data-tour="sacola"]',
+    title: "Junte tudo na sacola",
+    text: "Na página do produto, toque em Adicionar à sacola. Quando terminar, abra a sacola e envie o pedido inteiro pelo WhatsApp numa mensagem só.",
+  },
+  {
     target: "[data-floating-wa]",
-    title: "Peça pelo WhatsApp",
-    text: "Na página do produto, o botão verde abre a conversa com o produto já escrito. Pagamento e entrega a gente combina por lá. Dúvida antes? Chame por este botão.",
+    title: "Dúvida antes de pedir?",
+    text: "Este botão abre uma conversa com a gente no WhatsApp. Pagamento e entrega também são combinados por lá.",
   },
   {
     target: '[data-tour="ajuda"]',

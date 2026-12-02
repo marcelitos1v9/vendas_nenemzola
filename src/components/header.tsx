@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCategories } from "@/lib/catalog";
 import { CategoryLinks, CategoryNav } from "./category-nav";
+import { CartButton } from "./cart-ui";
 import { HelpIcon, SearchIcon } from "./icons";
 import { Logo } from "./logo";
 
@@ -23,10 +24,11 @@ export async function Header() {
               <span className="hidden sm:inline">Buscar</span>
               <span className="sr-only sm:hidden">Buscar produtos</span>
             </Link>
+            <CartButton className={pill} />
             <Link href="/ajuda" data-tour="ajuda" className={pill}>
               <HelpIcon />
-              <span className="hidden sm:inline">Como comprar</span>
-              <span className="sr-only sm:hidden">Ajuda: como comprar</span>
+              <span className="hidden md:inline">Como comprar</span>
+              <span className="sr-only md:hidden">Ajuda: como comprar</span>
             </Link>
           </div>
         </div>

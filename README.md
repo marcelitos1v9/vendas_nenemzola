@@ -46,12 +46,19 @@ Sem as variáveis do Supabase, o site abre com **produtos de demonstração**,
 | --- | --- |
 | Loja | `/`, `/categoria/[slug]`, `/produto/[slug]`, `/busca` |
 | WhatsApp | `/api/whatsapp?produto=slug` registra o clique e redireciona para o `wa.me` |
+| Sacola | `/sacola` junta vários produtos; `/api/whatsapp?sacola=slug:2,outro:1` envia tudo numa mensagem |
 | Ajuda | `/ajuda` (como comprar, dúvidas frequentes e botão para rever o tour) |
 | Painel | `/admin` (relatórios), `/admin/produtos`, `/admin/pedidos` |
 
 **Marca:** logo, monograma e favicon vêm do manual de marca (`public/brand/`,
 `src/app/icon.svg`, `src/app/apple-icon.png`, `src/app/opengraph-image.png`).
 Cores e fontes estão em `src/app/globals.css` e `src/app/layout.tsx`.
+
+**Sacola:** fica só no navegador da cliente (`localStorage`, chave `zola:sacola:v1`),
+guardando apenas produto e quantidade (máx. 20 produtos, 20 unidades cada). Nome,
+preço, disponibilidade e total são sempre recalculados no servidor
+(`src/lib/cart-server.ts`), e itens esgotados não entram na mensagem. Na fase 2 o
+checkout usa a mesma `priceCart` antes de chamar o banco com canal `site`.
 
 **Tour de boas-vindas:** aparece na primeira visita à página inicial (fica salvo no
 navegador) e pode ser aberto de novo em `/?tour=1`. Os alvos são marcados com
@@ -84,7 +91,9 @@ O esquema já tem `customers`, `orders`, `order_items` e `payments`, e o código
 tem a interface `PaymentProvider` em `src/lib/payments/`. Para ativar:
 
 1. Implementar um provedor (Mercado Pago, Stripe, Pagar.me) em `src/lib/payments/`.
-2. Criar carrinho e página de checkout que chamem uma função do banco com canal `site`.
+2. A sacola já existe (`/sacola`): trocar o botão "Enviar pedido pelo WhatsApp" por
+   "Finalizar compra" quando `checkoutMode` for `direct`, reaproveitando `priceCart`
+   e uma função do banco com canal `site`.
 3. Criar a rota de webhook que valida a assinatura e atualiza `payments`/`orders`.
 4. Trocar `NEXT_PUBLIC_CHECKOUT_MODE` para `direct`.
 5. Ajustar `NEXT_PUBLIC_PAYMENT_METHODS` (hoje `pix`; ex.: `pix,cartao`). Os textos
