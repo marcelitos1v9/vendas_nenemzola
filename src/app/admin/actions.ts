@@ -175,6 +175,7 @@ const orderSchema = z.object({
   discount: priceField,
   shipping: priceField,
   notes: z.string().trim().max(2000),
+  payment_method: z.enum(["pix", "cartao", "dinheiro"]),
   items: z
     .array(z.object({ product_id: uuid, quantity: z.coerce.number().int().min(1).max(999) }))
     .min(1, "Adicione pelo menos um produto")
@@ -193,6 +194,7 @@ export async function createOrder(_: FormState, formData: FormData): Promise<For
     discount: formData.get("discount") ?? "",
     shipping: formData.get("shipping") ?? "",
     notes: formData.get("notes") ?? "",
+    payment_method: formData.get("payment_method") ?? "pix",
     items: productIds
       .map((id, i) => ({ product_id: id, quantity: quantities[i] }))
       .filter((it) => it.product_id),
@@ -200,7 +202,7 @@ export async function createOrder(_: FormState, formData: FormData): Promise<For
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   const d = parsed.data;
 
-  const { error } = await supabase.rpc("create_order", {
+  const { data: orderId, error } = await supabase.rpc("create_order", {
     p_items: d.items,
     p_customer_name: d.customer_name,
     p_customer_phone: d.customer_phone,
@@ -211,6 +213,11 @@ export async function createOrder(_: FormState, formData: FormData): Promise<For
     p_notes: d.notes,
   });
   if (error) return { error: "Não foi possível registrar a venda" };
+
+  // Guarda a forma de pagamento no registro de pagamento criado pela função
+  if (typeof orderId === "string") {
+    await supabase.from("payments").update({ method: d.payment_method }).eq("order_id", orderId).eq("provider", "manual");
+  }
 
   updateTag(CATALOG_TAG); // estoque mudou
   redirect("/admin/pedidos");

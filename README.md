@@ -87,6 +87,11 @@ tem a interface `PaymentProvider` em `src/lib/payments/`. Para ativar:
 2. Criar carrinho e página de checkout que chamem uma função do banco com canal `site`.
 3. Criar a rota de webhook que valida a assinatura e atualiza `payments`/`orders`.
 4. Trocar `NEXT_PUBLIC_CHECKOUT_MODE` para `direct`.
+5. Ajustar `NEXT_PUBLIC_PAYMENT_METHODS` (hoje `pix`; ex.: `pix,cartao`). Os textos
+   da ajuda e o tipo `CreatePaymentInput.method` já leem essa lista.
+
+Hoje (fase 1) o pagamento é **só Pix**, combinado na conversa do WhatsApp. Ao
+registrar uma venda no painel, a forma de pagamento fica salva em `payments.method`.
 
 ## Publicar
 

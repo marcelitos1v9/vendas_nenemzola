@@ -1,3 +1,24 @@
+export type PaymentMethod = "pix" | "cartao";
+
+export const paymentMethodLabels: Record<PaymentMethod, string> = {
+  pix: "Pix",
+  cartao: "cartão",
+};
+
+function parsePaymentMethods(raw?: string): PaymentMethod[] {
+  const list = (raw || "pix")
+    .split(",")
+    .map((m) => m.trim().toLowerCase())
+    .filter((m): m is PaymentMethod => m in paymentMethodLabels);
+  return list.length ? [...new Set(list)] : ["pix"];
+}
+
+/** "Pix", "Pix ou cartão" */
+export function describePaymentMethods(methods: PaymentMethod[]) {
+  const names = methods.map((m) => paymentMethodLabels[m]);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} ou ${names.at(-1)}` : names[0];
+}
+
 /**
  * Configuração da loja. Troque os valores pelas variáveis de ambiente
  * (arquivo .env.local) sem precisar mexer no código.
@@ -21,6 +42,12 @@ export const siteConfig = {
    * - "whatsapp": botão abre o WhatsApp com o produto (fase 1)
    * - "direct": carrinho e pagamento no site (fase 2)
    */
+  /**
+   * Formas de pagamento aceitas, separadas por vírgula: "pix", "cartao".
+   * Hoje só Pix (combinado no WhatsApp). Quando a venda direta for ligada,
+   * o checkout usa esta mesma lista para oferecer as opções.
+   */
+  paymentMethods: parsePaymentMethods(process.env.NEXT_PUBLIC_PAYMENT_METHODS),
   checkoutMode: (process.env.NEXT_PUBLIC_CHECKOUT_MODE === "direct"
     ? "direct"
     : "whatsapp") as "whatsapp" | "direct",

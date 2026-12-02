@@ -46,6 +46,13 @@ export function OrderForm({ products }: { products: P[] }) {
             {Object.entries(statusLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
+        <label className="grid gap-1.5 text-sm">Pagamento
+          <select name="payment_method" defaultValue="pix" className={inputClass}>
+            <option value="pix">Pix</option>
+            <option value="cartao">Cartão</option>
+            <option value="dinheiro">Dinheiro</option>
+          </select>
+        </label>
         <label className="grid gap-1.5 text-sm">Desconto (R$)
           <input name="discount" inputMode="decimal" placeholder="0,00" className={inputClass} />
         </label>

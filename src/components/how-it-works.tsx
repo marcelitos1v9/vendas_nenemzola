@@ -1,3 +1,5 @@
+import { describePaymentMethods, siteConfig } from "@/config/site";
+
 const steps = [
   {
     title: "Escolha no catálogo",
@@ -9,7 +11,7 @@ const steps = [
   },
   {
     title: "Combine com a gente",
-    text: "Confirmamos o estoque, a forma de pagamento e se você prefere retirar ou receber em casa.",
+    text: `Confirmamos o estoque, combinamos o pagamento (${describePaymentMethods(siteConfig.paymentMethods)}) e vemos se você prefere retirar ou receber em casa.`,
   },
 ];
 

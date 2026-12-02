@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteConfig } from "@/config/site";
+import { describePaymentMethods, siteConfig } from "@/config/site";
 import { HowItWorks } from "@/components/how-it-works";
 import { ChevronIcon } from "@/components/icons";
 import { WhatsappIcon } from "@/components/whatsapp-button";
@@ -25,7 +25,10 @@ const faq: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Como é o pagamento?",
-    a: "Combinamos na conversa. Normalmente aceitamos Pix e cartão; confirmamos as opções na hora do pedido.",
+    a:
+      siteConfig.paymentMethods.length === 1 && siteConfig.paymentMethods[0] === "pix"
+        ? "Por enquanto o pagamento é só por Pix. Na conversa a gente confirma o pedido e te passa a chave Pix. Nada é pago no site."
+        : `Aceitamos ${describePaymentMethods(siteConfig.paymentMethods)}. Na conversa a gente confirma o pedido e combina o pagamento.`,
   },
   {
     q: "Vocês entregam? Posso retirar?",
