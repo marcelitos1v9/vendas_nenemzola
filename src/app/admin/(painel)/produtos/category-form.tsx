@@ -9,7 +9,7 @@ export function CategoryForm() {
   return (
     <form action={action} className="flex gap-2">
       <input name="name" required maxLength={80} placeholder="Ex.: Perfumes" className={inputClass} />
-      <button disabled={pending} className="shrink-0 rounded-full bg-foreground px-5 text-sm text-background disabled:opacity-60">Criar</button>
+      <button disabled={pending} className="shrink-0 rounded-full bg-accent px-5 text-sm text-white transition hover:bg-accent-strong disabled:opacity-60">Criar</button>
       {state.error && <p className="text-sm text-accent">{state.error}</p>}
       {state.ok && <p className="text-sm text-whatsapp">Criada!</p>}
     </form>

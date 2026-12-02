@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { LoginForm } from "./login-form";
 
@@ -14,7 +15,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <p className="mb-1 text-center font-display text-3xl">{siteConfig.name}</p>
+        <Image src="/brand/zola-logo-vinho.svg" alt={siteConfig.name} width={390} height={307} priority className="mx-auto mb-2 h-24 w-auto" />
         <p className="mb-8 text-center text-sm text-soft">Painel administrativo</p>
         <Suspense>
           <Form searchParams={searchParams} />

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { supabaseUrl } from "@/lib/env";
 import { parsePriceToCents, slugify } from "@/lib/format";
 
 export type FormState = { error?: string; ok?: boolean };
@@ -79,8 +80,17 @@ export async function saveProduct(
   if (d.price === null) return { error: "Informe o preço" };
 
   // Só aceitamos imagens que já estão no nosso bucket
-  const bucketPrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/`;
-  const images = d.keep_images.filter((u) => u.startsWith(bucketPrefix));
+  // (origin normaliza a URL: uma "/" no fim da variável apagava todas as fotos ao editar)
+  const bucketPrefix = `${new URL(supabaseUrl!).origin}/storage/v1/object/public/product-images/`;
+  const images = [...new Set(d.keep_images.filter((u) => u.startsWith(bucketPrefix)))];
+
+  // Fotos atuais, para apagar do Storage as que a admin desmarcou
+  let previousImages: string[] = [];
+  if (productId) {
+    const { data: current } = await supabase.from("products").select("images").eq("id", productId).maybeSingle();
+    if (!current) return { error: "Produto não encontrado" };
+    previousImages = current.images ?? [];
+  }
 
   const files = formData.getAll("new_images").filter((f): f is File => f instanceof File && f.size > 0);
   if (images.length + files.length > 8) return { error: "Máximo de 8 fotos por produto" };
@@ -121,6 +131,15 @@ export async function saveProduct(
     return { error: error.code === "23505" ? "Já existe um produto com esse endereço (slug)" : "Não foi possível salvar" };
   }
 
+  // Remove do Storage as fotos tiradas do produto (só depois de salvar com sucesso)
+  const removed = previousImages
+    .filter((u) => !images.includes(u) && u.startsWith(bucketPrefix))
+    .map((u) => decodeURIComponent(u.slice(bucketPrefix.length)))
+    .filter((path) => /^[a-zA-Z0-9-]+\.(jpg|png|webp)$/.test(path));
+  if (removed.length) {
+    await supabase.storage.from("product-images").remove(removed).then(undefined, () => undefined);
+  }
+
   updateTag(CATALOG_TAG);
   redirect("/admin/produtos");
 }
@@ -156,6 +175,7 @@ const orderSchema = z.object({
   discount: priceField,
   shipping: priceField,
   notes: z.string().trim().max(2000),
+  payment_method: z.enum(["pix", "cartao", "dinheiro"]),
   items: z
     .array(z.object({ product_id: uuid, quantity: z.coerce.number().int().min(1).max(999) }))
     .min(1, "Adicione pelo menos um produto")
@@ -174,6 +194,7 @@ export async function createOrder(_: FormState, formData: FormData): Promise<For
     discount: formData.get("discount") ?? "",
     shipping: formData.get("shipping") ?? "",
     notes: formData.get("notes") ?? "",
+    payment_method: formData.get("payment_method") ?? "pix",
     items: productIds
       .map((id, i) => ({ product_id: id, quantity: quantities[i] }))
       .filter((it) => it.product_id),
@@ -181,7 +202,7 @@ export async function createOrder(_: FormState, formData: FormData): Promise<For
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   const d = parsed.data;
 
-  const { error } = await supabase.rpc("create_order", {
+  const { data: orderId, error } = await supabase.rpc("create_order", {
     p_items: d.items,
     p_customer_name: d.customer_name,
     p_customer_phone: d.customer_phone,
@@ -192,6 +213,11 @@ export async function createOrder(_: FormState, formData: FormData): Promise<For
     p_notes: d.notes,
   });
   if (error) return { error: "Não foi possível registrar a venda" };
+
+  // Guarda a forma de pagamento no registro de pagamento criado pela função
+  if (typeof orderId === "string") {
+    await supabase.from("payments").update({ method: d.payment_method }).eq("order_id", orderId).eq("provider", "manual");
+  }
 
   updateTag(CATALOG_TAG); // estoque mudou
   redirect("/admin/pedidos");
@@ -204,5 +230,6 @@ export async function updateOrderStatus(orderId: string, formData: FormData) {
   const status = statusSchema.safeParse(formData.get("status"));
   if (!uuid.safeParse(orderId).success || !status.success) return;
   await supabase.from("orders").update({ status: status.data }).eq("id", orderId);
+  updateTag(CATALOG_TAG); // cancelar/reabrir uma venda devolve/baixa o estoque
   redirect("/admin/pedidos");
 }

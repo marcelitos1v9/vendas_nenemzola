@@ -3,6 +3,8 @@
  * Cada provedor (Mercado Pago, Stripe, Pagar.me...) implementa esta
  * interface. O resto do sistema não precisa saber qual está em uso.
  */
+import type { PaymentMethod } from "@/config/site";
+
 export type CheckoutItem = { productId: string; quantity: number };
 
 export type CreatePaymentInput = {
@@ -10,7 +12,8 @@ export type CreatePaymentInput = {
   amountCents: number;
   description: string;
   customer: { name: string; email?: string; phone?: string };
-  method: "pix" | "card";
+  /** Só as formas ligadas em NEXT_PUBLIC_PAYMENT_METHODS */
+  method: PaymentMethod;
   returnUrl: string;
 };
 

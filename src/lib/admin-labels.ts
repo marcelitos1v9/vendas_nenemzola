@@ -13,4 +13,4 @@ export const channelLabels = {
 } as const;
 
 export const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none focus:border-foreground";
+  "w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none transition focus:border-accent focus:ring-4 focus:ring-accent-soft";

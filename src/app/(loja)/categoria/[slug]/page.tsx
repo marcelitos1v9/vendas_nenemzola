@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCategories, getProducts } from "@/lib/catalog";
-import { ProductGrid } from "@/components/product-card";
+import { EmptyState, ProductGrid } from "@/components/product-card";
 
 export async function generateStaticParams() {
   const categories = await getCategories();
@@ -13,7 +13,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/categoria/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const category = (await getCategories()).find((c) => c.slug === slug);
-  return { title: category?.name ?? "Categoria" };
+  if (!category) return { title: "Categoria", robots: { index: false } };
+  return {
+    title: category.name,
+    description: `${category.name} escolhidos a dedo pela Zola. Veja preços e peça pelo WhatsApp.`,
+    alternates: { canonical: `/categoria/${category.slug}` },
+  };
 }
 
 export default async function CategoryPage({ params }: PageProps<"/categoria/[slug]">) {
@@ -24,8 +29,21 @@ export default async function CategoryPage({ params }: PageProps<"/categoria/[sl
 
   return (
     <section className="py-10">
-      <h1 className="mb-8 font-display text-4xl">{category.name}</h1>
-      <ProductGrid products={products} />
+      <div className="mb-8">
+        <h1 className="font-display text-4xl">{category.name}</h1>
+        <p className="mt-2 text-sm text-soft">
+          {products.length === 0 ? "Em breve" : products.length === 1 ? "1 produto" : `${products.length} produtos`}
+        </p>
+      </div>
+      <ProductGrid
+        products={products}
+        empty={
+          <EmptyState
+            title="Ainda não chegou nada aqui"
+            text="Estamos separando produtos para esta categoria. Quer uma indicação? Chame a gente no WhatsApp."
+          />
+        }
+      />
     </section>
   );
 }
