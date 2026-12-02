@@ -1,4 +1,4 @@
-# Catálogo de vendas
+# Zola Beauty: catálogo de vendas
 
 Catálogo online minimalista para loja de beleza. Cada produto tem o botão
 **Comprar pelo WhatsApp**, que abre a conversa já com o nome, o preço e o link
@@ -28,7 +28,7 @@ Sem as variáveis do Supabase, o site abre com **produtos de demonstração**,
 > `NEXT_PUBLIC_SUPABASE_ANON_KEY="sb_publishable_FV4zNgvOODOCDQebcwI7eQ_ONVhqykj"` (chave pública por design; a proteção vem do RLS)
 
 1. Crie um projeto em <https://supabase.com> (o plano gratuito serve).
-2. Em **SQL Editor**, rode `supabase/migrations/20261129000000_init.sql`
+2. Em **SQL Editor**, rode os arquivos de `supabase/migrations/` em ordem
    (e, se quiser categorias de exemplo, `supabase/seed.sql`).
 3. Em **Authentication > Sign In / Providers**, **desative "Allow new users to sign up"**.
    Só quem você criar entra.
@@ -46,7 +46,16 @@ Sem as variáveis do Supabase, o site abre com **produtos de demonstração**,
 | --- | --- |
 | Loja | `/`, `/categoria/[slug]`, `/produto/[slug]`, `/busca` |
 | WhatsApp | `/api/whatsapp?produto=slug` registra o clique e redireciona para o `wa.me` |
+| Ajuda | `/ajuda` (como comprar, dúvidas frequentes e botão para rever o tour) |
 | Painel | `/admin` (relatórios), `/admin/produtos`, `/admin/pedidos` |
+
+**Marca:** logo, monograma e favicon vêm do manual de marca (`public/brand/`,
+`src/app/icon.svg`, `src/app/apple-icon.png`, `src/app/opengraph-image.png`).
+Cores e fontes estão em `src/app/globals.css` e `src/app/layout.tsx`.
+
+**Tour de boas-vindas:** aparece na primeira visita à página inicial (fica salvo no
+navegador) e pode ser aberto de novo em `/?tour=1`. Os alvos são marcados com
+`data-tour="..."` nos componentes.
 
 **Relatórios:** faturamento, lucro estimado (usando o custo cadastrado), número
 de vendas, ticket médio, cliques no WhatsApp, vendas por dia e produtos mais

@@ -40,7 +40,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
         <h1 className="font-display text-3xl">Relatório de vendas</h1>
         <div className="flex gap-2 text-sm">
           {Object.keys(periods).map((p) => (
-            <Link key={p} href={`/admin?dias=${p}`} className={`rounded-full border px-4 py-1.5 ${p === key ? "border-foreground bg-foreground text-background" : "border-line"}`}>
+            <Link key={p} href={`/admin?dias=${p}`} aria-current={p === key ? "page" : undefined} className={`rounded-full border px-4 py-1.5 transition ${p === key ? "border-accent bg-accent text-white" : "border-line hover:border-accent/40 hover:text-accent"}`}>
               {p} dias
             </Link>
           ))}
@@ -81,8 +81,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
               <tr><th className="py-2 font-normal">Produto</th><th className="font-normal">Qtd.</th><th className="font-normal">Faturamento</th><th className="font-normal">Cliques</th></tr>
             </thead>
             <tbody>
-              {top.map((t) => (
-                <tr key={t.product_name} className="border-t border-line">
+              {top.map((t, i) => (
+                <tr key={`${i}-${t.product_name}`} className="border-t border-line">
                   <td className="py-2.5">{t.product_name}</td>
                   <td>{t.quantity}</td>
                   <td>{formatPrice(Number(t.revenue_cents))}</td>

@@ -35,7 +35,9 @@ export async function proxy(request: NextRequest) {
   if (!loggedIn && !isLogin) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
-  if (loggedIn && isLogin) {
+  // Com ?erro=... (conta sem acesso ao painel) a página de login precisa abrir,
+  // senão login -> /admin -> requireAdmin -> login vira um loop de redirecionamento.
+  if (loggedIn && isLogin && !request.nextUrl.searchParams.has("erro")) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
   response.headers.set("Cache-Control", "private, no-store");
