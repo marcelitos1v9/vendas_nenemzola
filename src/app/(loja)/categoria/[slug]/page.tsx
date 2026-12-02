@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CategorySkeleton } from "@/components/skeletons";
 import { getCategories, getProducts } from "@/lib/catalog";
 import { EmptyState, ProductGrid } from "@/components/product-card";
 
@@ -21,7 +23,16 @@ export async function generateMetadata({ params }: PageProps<"/categoria/[slug]"
   };
 }
 
-export default async function CategoryPage({ params }: PageProps<"/categoria/[slug]">) {
+/** `params` lido dentro do Suspense para a navegação ser instantânea. */
+export default function CategoryPage({ params }: PageProps<"/categoria/[slug]">) {
+  return (
+    <Suspense fallback={<CategorySkeleton />}>
+      <CategoryContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CategoryContent({ params }: { params: PageProps<"/categoria/[slug]">["params"] }) {
   const { slug } = await params;
   const category = (await getCategories()).find((c) => c.slug === slug);
   if (!category) notFound();
