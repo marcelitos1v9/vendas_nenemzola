@@ -17,11 +17,15 @@ const faq: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "O que acontece quando toco em Comprar pelo WhatsApp?",
-    a: "O WhatsApp abre com uma mensagem pronta, com o nome, o preço e o link do produto. É só enviar. Se preferir, mude a mensagem antes, por exemplo para pedir mais de uma unidade.",
+    a: "O WhatsApp abre com uma mensagem pronta, com o nome, o preço e o link do produto. É só enviar. Se preferir, mude a mensagem antes.",
   },
   {
     q: "Quero mais de um produto. Como faço?",
-    a: "Mande o primeiro pelo botão e, na mesma conversa, conte o que mais você quer. A gente monta o pedido completo pra você.",
+    a: "Use a sacola: em cada produto, escolha a quantidade e toque em Adicionar à sacola. Depois abra a Sacola, no topo da página, e toque em Enviar pedido pelo WhatsApp. Vai tudo numa mensagem só, com as quantidades e o total.",
+  },
+  {
+    q: "A sacola fica salva?",
+    a: "Fica guardada só neste aparelho e neste navegador, sem cadastro. Se trocar de celular ou limpar os dados do navegador, ela começa vazia.",
   },
   {
     q: "Como é o pagamento?",

@@ -7,7 +7,8 @@ import { getProductBySlug, getProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductGrid, discountPercent } from "@/components/product-card";
-import { WhatsappButton } from "@/components/whatsapp-button";
+import { WhatsappButton, WhatsappIcon } from "@/components/whatsapp-button";
+import { AddToCart } from "@/components/cart-ui";
 import { ProductSkeleton } from "@/components/skeletons";
 
 export async function generateStaticParams() {
@@ -119,10 +120,16 @@ async function ProductContent({ params }: { params: PageProps<"/produto/[slug]">
           </p>
 
           <div className="mt-8">
+            {product.in_stock && (
+              <>
+                <AddToCart slug={product.slug} name={product.name} />
+                <p className="mb-3 text-center text-xs text-soft">ou, se for só este:</p>
+              </>
+            )}
             <WhatsappButton slug={product.slug} inStock={product.in_stock} />
             <p className="mt-3 text-center text-xs leading-relaxed text-soft">
               {product.in_stock
-                ? "Abre o WhatsApp com este produto já escrito. Pagamento e entrega a gente combina na conversa."
+                ? "Na sacola você junta vários produtos e envia tudo numa mensagem só. Pagamento e entrega a gente combina na conversa."
                 : "Abre o WhatsApp pedindo para avisar quando o produto voltar."}{" "}
               <Link href="/ajuda" className="font-medium text-accent underline-offset-2 hover:underline">Como funciona?</Link>
             </p>
@@ -155,9 +162,24 @@ async function ProductContent({ params }: { params: PageProps<"/produto/[slug]">
             <p className="truncate text-xs text-soft">{product.name}</p>
             <p className="font-semibold">{formatPrice(product.price_cents)}</p>
           </div>
-          <div className="w-auto shrink-0">
-            <WhatsappButton slug={product.slug} inStock={product.in_stock} compact />
-          </div>
+          {product.in_stock ? (
+            <div className="flex shrink-0 items-center gap-2">
+              <AddToCart slug={product.slug} name={product.name} compact />
+              <a
+                href={`/api/whatsapp?produto=${encodeURIComponent(product.slug)}`}
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                aria-label="Pedir só este pelo WhatsApp (abre em nova aba)"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-whatsapp text-white transition hover:bg-whatsapp-strong active:scale-95"
+              >
+                <WhatsappIcon className="h-5 w-5" />
+              </a>
+            </div>
+          ) : (
+            <div className="w-auto shrink-0">
+              <WhatsappButton slug={product.slug} inStock={false} compact />
+            </div>
+          )}
         </div>
       </div>
     </>
