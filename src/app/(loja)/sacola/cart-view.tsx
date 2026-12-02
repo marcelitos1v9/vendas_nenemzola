@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { encodeCart } from "@/lib/cart";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, hasPrice } from "@/lib/format";
 import { cart, cartCount, useCart } from "@/components/cart-store";
 import { QtyStepper } from "@/components/cart-ui";
 import { ProductImage } from "@/components/product-image";
@@ -38,6 +38,9 @@ export function CartView({ products }: { products: CartProduct[] }) {
   const blocked = rows.filter((r) => !r.product?.in_stock);
   const total = buyable.reduce((sum, r) => sum + r.product!.price_cents * r.qty, 0);
   const count = cartCount(buyable);
+  // Itens sem preço (sob consulta): o total vira "a combinar" na conversa
+  const onRequest = buyable.some((r) => !hasPrice(r.product!.price_cents));
+  const totalLabel = onRequest ? (total > 0 ? `${formatPrice(total)} + a consultar` : "a consultar") : formatPrice(total);
 
   if (rows.length === 0) {
     return (
@@ -85,8 +88,14 @@ export function CartView({ products }: { products: CartProduct[] }) {
                 <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
                   <QtyStepper size="sm" value={qty} onChange={(n) => cart.setQty(slug, n)} label={`Quantidade de ${product.name}`} />
                   <div className="text-right">
-                    {qty > 1 && <p className="text-xs text-soft">{formatPrice(product.price_cents)} cada</p>}
-                    <p className="font-semibold">{formatPrice(product.price_cents * qty)}</p>
+                    {hasPrice(product.price_cents) ? (
+                      <>
+                        {qty > 1 && <p className="text-xs text-soft">{formatPrice(product.price_cents)} cada</p>}
+                        <p className="font-semibold">{formatPrice(product.price_cents * qty)}</p>
+                      </>
+                    ) : (
+                      <p className="text-sm text-soft">Preço a consultar</p>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -104,7 +113,7 @@ export function CartView({ products }: { products: CartProduct[] }) {
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-soft">{count === 1 ? "1 item" : `${count} itens`}</dt>
-            <dd>{formatPrice(total)}</dd>
+            <dd>{totalLabel}</dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-soft">Entrega</dt>
@@ -112,7 +121,7 @@ export function CartView({ products }: { products: CartProduct[] }) {
           </div>
           <div className="flex justify-between border-t border-line pt-3 text-base">
             <dt className="font-medium">Total</dt>
-            <dd className="font-semibold">{formatPrice(total)}</dd>
+            <dd className="font-semibold">{totalLabel}</dd>
           </div>
         </dl>
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { describePaymentMethods, siteConfig } from "@/config/site";
 import type { PricedLine } from "@/lib/cart-server";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, hasPrice } from "@/lib/format";
 
 /** Número só com dígitos, com DDI. Ex.: 5511999999999 */
 export function getWhatsappNumber(): string | null {
@@ -35,7 +35,7 @@ export function buildWhatsappUrl(product?: {
           `Oi! Vi no catálogo da ${siteConfig.shortName} e gostei deste produto:`,
           ``,
           `*${product.name}*`,
-          `Preço: ${formatPrice(product.price_cents)}`,
+          hasPrice(product.price_cents) ? `Preço: ${formatPrice(product.price_cents)}` : `Qual o valor?`,
           link,
         ].join("\n");
 
@@ -48,7 +48,9 @@ export function buildCartWhatsappUrl(lines: PricedLine[], totalCents: number) {
   if (!number || lines.length === 0) return null;
 
   const items = lines.map(({ product, qty, lineTotalCents }) =>
-    qty > 1
+    !hasPrice(product.price_cents)
+      ? `• ${qty}x *${product.name}* (preço a consultar)`
+      : qty > 1
       ? `• ${qty}x *${product.name}* (${formatPrice(product.price_cents)} cada) = ${formatPrice(lineTotalCents)}`
       : `• 1x *${product.name}* = ${formatPrice(lineTotalCents)}`,
   );
@@ -58,7 +60,11 @@ export function buildCartWhatsappUrl(lines: PricedLine[], totalCents: number) {
     ``,
     ...items,
     ``,
-    `*Total: ${formatPrice(totalCents)}* (${count} ${count === 1 ? "item" : "itens"})`,
+    lines.some((l) => !hasPrice(l.product.price_cents))
+      ? totalCents > 0
+        ? `*Total: ${formatPrice(totalCents)} + itens a consultar* (${count} ${count === 1 ? "item" : "itens"})`
+        : `*${count} ${count === 1 ? "item" : "itens"}*: me passa os valores?`
+      : `*Total: ${formatPrice(totalCents)}* (${count} ${count === 1 ? "item" : "itens"})`,
     `Pagamento: ${describePaymentMethods(siteConfig.paymentMethods)}`,
     ``,
     `Pode confirmar pra mim?`,

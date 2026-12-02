@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { formatPrice } from "@/lib/format";
+import { displayPrice } from "@/lib/format";
 import { CategoryForm } from "./category-form";
 
 export default async function ProductsAdmin() {
@@ -27,7 +27,7 @@ export default async function ProductsAdmin() {
               <tr key={p.id} className="border-t border-line">
                 <td className="p-4"><Link href={`/admin/produtos/${p.id}`} className="hover:underline">{p.name}</Link>{p.featured && <span className="ml-2 text-xs text-accent">destaque</span>}</td>
                 <td>{(p.categories as unknown as { name: string } | null)?.name ?? "-"}</td>
-                <td>{formatPrice(p.price_cents)}</td>
+                <td>{displayPrice(p.price_cents)}</td>
                 <td>{p.stock}</td>
                 <td>{p.active ? "Visível" : <span className="text-soft">Oculto</span>}</td>
               </tr>

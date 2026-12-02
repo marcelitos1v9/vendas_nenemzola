@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { siteConfig } from "@/config/site";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format";
+import { displayPrice, formatPrice, hasPrice } from "@/lib/format";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductGrid, discountPercent } from "@/components/product-card";
 import { WhatsappButton, WhatsappIcon } from "@/components/whatsapp-button";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/produto/[slug]">)
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Produto não encontrado", robots: { index: false } };
   const description =
-    (product.description || `${product.name} por ${formatPrice(product.price_cents)}. Peça pelo WhatsApp.`).slice(0, 160);
+    (product.description || (hasPrice(product.price_cents) ? `${product.name} por ${formatPrice(product.price_cents)}. Peça pelo WhatsApp.` : `${product.name}. Consulte o preço pelo WhatsApp.`)).slice(0, 160);
   return {
     title: product.name,
     description,
@@ -45,9 +45,11 @@ function productJsonLd(p: NonNullable<Awaited<ReturnType<typeof getProductBySlug
     "@type": "Product",
     name: p.name,
     description: p.description || undefined,
-    image: p.images.length ? p.images : undefined,
+    // Fotos de public/ vêm como caminho relativo: o Google pede URL completa
+    image: p.images.length ? p.images.map((u) => new URL(u, siteConfig.url).href) : undefined,
     brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
-    offers: {
+    // Sem preço (sob consulta) não declaramos oferta: o Google exige um preço válido
+    offers: !hasPrice(p.price_cents) ? undefined : {
       "@type": "Offer",
       url: `${siteConfig.url}/produto/${p.slug}`,
       priceCurrency: "BRL",
@@ -107,7 +109,11 @@ async function ProductContent({ params }: { params: PageProps<"/produto/[slug]">
           {product.brand && <p className="text-xs uppercase tracking-wider text-soft">{product.brand}</p>}
           <h1 className="mt-1 font-display text-3xl leading-tight sm:text-4xl">{product.name}</h1>
           <div className="mt-4 flex flex-wrap items-baseline gap-3">
-            <span className="text-2xl font-semibold">{formatPrice(product.price_cents)}</span>
+            {hasPrice(product.price_cents) ? (
+              <span className="text-2xl font-semibold">{formatPrice(product.price_cents)}</span>
+            ) : (
+              <span className="text-lg text-soft">{displayPrice(product.price_cents)}</span>
+            )}
             {off > 0 && (
               <>
                 <span className="text-soft line-through"><span className="sr-only">de </span>{formatPrice(product.compare_at_price_cents!)}</span>
@@ -160,7 +166,7 @@ async function ProductContent({ params }: { params: PageProps<"/produto/[slug]">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-soft">{product.name}</p>
-            <p className="font-semibold">{formatPrice(product.price_cents)}</p>
+            <p className={hasPrice(product.price_cents) ? "font-semibold" : "text-sm text-soft"}>{displayPrice(product.price_cents)}</p>
           </div>
           {product.in_stock ? (
             <div className="flex shrink-0 items-center gap-2">

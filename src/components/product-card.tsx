@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, hasPrice, PRICE_ON_REQUEST } from "@/lib/format";
 import type { CatalogProduct } from "@/lib/types";
 import { ProductImage } from "./product-image";
 
 export function discountPercent(p: CatalogProduct) {
-  if (!p.compare_at_price_cents || p.compare_at_price_cents <= p.price_cents) return 0;
+  if (!hasPrice(p.price_cents) || !p.compare_at_price_cents || p.compare_at_price_cents <= p.price_cents) return 0;
   return Math.round((1 - p.price_cents / p.compare_at_price_cents) * 100);
 }
 
@@ -43,7 +43,11 @@ export function ProductCard({ product, priority, tour }: { product: CatalogProdu
         {product.brand && <p className="text-xs uppercase tracking-wider text-soft">{product.brand}</p>}
         <h3 className="line-clamp-2 font-display text-[15px] leading-snug transition-colors group-hover:text-accent">{product.name}</h3>
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-semibold">{formatPrice(product.price_cents)}</span>
+          {hasPrice(product.price_cents) ? (
+            <span className="font-semibold">{formatPrice(product.price_cents)}</span>
+          ) : (
+            <span className="text-sm text-soft">{PRICE_ON_REQUEST}</span>
+          )}
           {off > 0 && (
             <span className="text-xs text-soft line-through">
               <span className="sr-only">de </span>
