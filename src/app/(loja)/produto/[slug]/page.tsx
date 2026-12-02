@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { siteConfig } from "@/config/site";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductGrid, discountPercent } from "@/components/product-card";
 import { WhatsappButton } from "@/components/whatsapp-button";
+import { ProductSkeleton } from "@/components/skeletons";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -56,7 +58,19 @@ function productJsonLd(p: NonNullable<Awaited<ReturnType<typeof getProductBySlug
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-export default async function ProductPage({ params }: PageProps<"/produto/[slug]">) {
+/**
+ * O `params` só é lido dentro do Suspense: a navegação mostra o esqueleto na
+ * hora e o produto entra em seguida (evita o alerta instant-shell-url-data).
+ */
+export default function ProductPage({ params }: PageProps<"/produto/[slug]">) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: { params: PageProps<"/produto/[slug]">["params"] }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
