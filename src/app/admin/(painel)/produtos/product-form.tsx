@@ -40,7 +40,8 @@ export function ProductForm({ product, categories }: { product?: Product; catego
       </label>
       <div className="grid gap-5 sm:grid-cols-4">
         <label className="grid gap-1.5 text-sm">Preço (R$)
-          <input name="price" required inputMode="decimal" placeholder="49,90" defaultValue={money(product?.price_cents)} className={inputClass} />
+          <input name="price" required inputMode="decimal" placeholder="49,90" defaultValue={money(product?.price_cents)} aria-describedby="price-hint" className={inputClass} />
+          <span id="price-hint" className="text-xs text-soft">0 = “Consulte no WhatsApp”</span>
         </label>
         <label className="grid gap-1.5 text-sm">Preço antigo
           <input name="compare_at_price" inputMode="decimal" placeholder="opcional" defaultValue={money(product?.compare_at_price_cents)} className={inputClass} />

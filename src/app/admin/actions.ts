@@ -12,6 +12,7 @@ import { parsePriceToCents, slugify } from "@/lib/format";
 export type FormState = { error?: string; ok?: boolean };
 
 const uuid = z.uuid();
+const LOCAL_IMAGE = /^\/produtos\/[a-z0-9]+(?:-[a-z0-9]+)*\/\d{1,2}\.webp$/;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 // Confere o tipo real do arquivo pelos primeiros bytes, não pelo nome
@@ -50,7 +51,7 @@ const productSchema = z.object({
   stock: z.coerce.number().int().min(0).max(100000),
   featured: z.boolean(),
   active: z.boolean(),
-  keep_images: z.array(z.url()).max(8),
+  keep_images: z.array(z.string().max(500)).max(8),
 });
 
 export async function saveProduct(
@@ -82,7 +83,10 @@ export async function saveProduct(
   // Só aceitamos imagens que já estão no nosso bucket
   // (origin normaliza a URL: uma "/" no fim da variável apagava todas as fotos ao editar)
   const bucketPrefix = `${new URL(supabaseUrl!).origin}/storage/v1/object/public/product-images/`;
-  const images = [...new Set(d.keep_images.filter((u) => u.startsWith(bucketPrefix)))];
+  // ...ou fotos que vêm junto com o site (public/produtos/<slug>/<n>.webp, cadastradas por script)
+  const images = [
+    ...new Set(d.keep_images.filter((u) => u.startsWith(bucketPrefix) || LOCAL_IMAGE.test(u))),
+  ];
 
   // Fotos atuais, para apagar do Storage as que a admin desmarcou
   let previousImages: string[] = [];
