@@ -13,7 +13,7 @@ Storage).
 
 ```bash
 npm install
-cp .env.example .env.local   # preencha os valores
+cp .env.example .env.local   # preencha os valores NO .env.local (o Next não lê o .env.example)
 npm run dev
 ```
 
