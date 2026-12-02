@@ -22,6 +22,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link href="/admin" className="hover:text-foreground">Relatórios</Link>
             <Link href="/admin/produtos" className="hover:text-foreground">Produtos</Link>
             <Link href="/admin/pedidos" className="hover:text-foreground">Vendas</Link>
+            <Link href="/admin/entradas" className="hover:text-foreground">Entradas</Link>
             <Link href="/" target="_blank" rel="noopener" className="hover:text-foreground">Ver loja ↗</Link>
           </nav>
           <form action={logout} className="ml-auto">

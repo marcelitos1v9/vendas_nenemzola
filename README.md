@@ -48,7 +48,7 @@ Sem as variáveis do Supabase, o site abre com **produtos de demonstração**,
 | WhatsApp | `/api/whatsapp?produto=slug` registra o clique e redireciona para o `wa.me` |
 | Sacola | `/sacola` junta vários produtos; `/api/whatsapp?sacola=slug:2,outro:1` envia tudo numa mensagem |
 | Ajuda | `/ajuda` (como comprar, dúvidas frequentes e botão para rever o tour) |
-| Painel | `/admin` (relatórios), `/admin/produtos`, `/admin/pedidos` |
+| Painel | `/admin` (relatórios), `/admin/produtos`, `/admin/pedidos`, `/admin/entradas` |
 
 **Marca:** logo, monograma e favicon vêm do manual de marca (`public/brand/`,
 `src/app/icon.svg`, `src/app/apple-icon.png`, `src/app/opengraph-image.png`).
@@ -68,6 +68,18 @@ navegador) e pode ser aberto de novo em `/?tour=1`. Os alvos são marcados com
 de vendas, ticket médio, cliques no WhatsApp, vendas por dia e produtos mais
 vendidos. Na fase 1 as vendas fechadas no WhatsApp são registradas em
 **Vendas > Registrar venda**, o que também baixa o estoque.
+
+**Entradas de mercadoria:** em **Entradas > Nova entrada** registra-se cada compra
+num fornecedor (nome, site, nº do pedido, frete, desconto, taxas e itens como estão
+na nota). Kits do mesmo produto usam "unidades por item"; caixas com cores diferentes
+viram uma linha por cor. Um item pode criar um produto novo na hora (ele nasce oculto
+e sem preço, para completar foto e descrição). Ao tocar em **Chegou**, a função
+`receive_purchase` soma o estoque, divide frete, desconto e taxas entre os itens
+pelo valor de cada um e grava o custo por unidade (média ponderada com o estoque
+anterior). A tela mostra o preço sugerido (`src/lib/pricing.ts`, mesma regra da
+planilha) e pode aplicá-lo aos produtos ainda sem preço.
+Os dois primeiros pedidos entram como histórico com `supabase/entradas-pedidos-76740-21484.sql`
+(não mexe no estoque).
 
 ## Segurança
 
